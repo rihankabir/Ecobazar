@@ -1,12 +1,12 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
+import api from "../../api/axios";
 
 // GET products
 export const fetchProducts = createAsyncThunk(
   "products/fetchProducts",
   async (_, { rejectWithValue }) => {
     try {
-      const response = await axios.get("https://fakestoreapi.com/products");
+      const response = await api.get("/products");
 
       return response.data;
     } catch (error) {
@@ -24,10 +24,7 @@ export const createProduct = createAsyncThunk(
   "products/createProduct",
   async (productData, { rejectWithValue }) => {
     try {
-      const response = await axios.post(
-        "https://fakestoreapi.com/products",
-        productData,
-      );
+      const response = await api.post("/products", productData);
 
       return response.data;
     } catch (error) {
@@ -45,10 +42,7 @@ export const updateProduct = createAsyncThunk(
   "products/updateProduct",
   async ({ id, productData }, { rejectWithValue }) => {
     try {
-      const response = await axios.put(
-        `https://fakestoreapi.com/products/${id}`,
-        productData,
-      );
+      const response = await api.put(`/products/${id}`, productData);
 
       return { ...response.data, id };
     } catch (error) {
@@ -66,7 +60,7 @@ export const deleteProduct = createAsyncThunk(
   "products/deleteProduct",
   async (id, { rejectWithValue }) => {
     try {
-      await axios.delete(`https://fakestoreapi.com/products/${id}`);
+      await api.delete(`/products/${id}`);
 
       return id;
     } catch (error) {
