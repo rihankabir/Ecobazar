@@ -49,6 +49,7 @@ state.totalQuantity -= 1;
 },
 
 
+
 removeFromCart: (state,action) => {
     const productId = action.payload;
     const exitingItem = state.items.find((item) => item.id === productId);
