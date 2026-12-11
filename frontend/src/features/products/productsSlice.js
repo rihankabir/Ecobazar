@@ -38,7 +38,43 @@ export const createProduct = createAsyncThunk(
         return await response.json()
     }
 );
+//Update product
+export const updateProduct = createAsyncThunk(
+    "products/updateProduct",
+    async({id,productData}) => {
 
+const response = await fetch(`https://fakestoreapi.com/products/${id}`,{
+    method: "PUT",
+    headers: {
+        "Content-Type":"application/json",
+    },
+    body: JSON.stringify(productData)
+});
+if(!response.ok){
+    throw new Error("Failed to update Product")
+}
+const data = await response.json();
+return{...data,id};
+
+    }
+);
+//Delete product
+export const deleteProduct = createAsyncThunk(
+    "products/deleteProduct",
+    async (id) => {
+        const response = await fetch( `https://fakestoreapi.com/products/${id}`,
+{
+    method: "DELETE"
+}
+
+        );
+        if(!response.ok){
+            throw new Error("Failed to delete Product")
+        }
+
+        return id;
+    }
+);
 
 
 
@@ -57,6 +93,12 @@ initialState: {
     creating:false,
     createError:null,
     success:false,
+
+    updating:false,
+    updateError:null,
+
+    deleting:false,
+    deleteError:null,
 },
 reducers:{},
 extraReducers: (builder) => {
@@ -91,6 +133,40 @@ state.items = action.payload;
     state.creating = false;
     state.createError = action.error.message;
 })
+//Update product
+.addCase(updateProduct.pending, (state) => {
+state.updating = true;
+state.updateError = null;
+})
+.addCase(updateProduct.fulfilled, (state,action) => {
+    state.updating = false;
+    const index = state.items.findIndex((product) => product.id === action.payload.id);
+    if(index !== -1){
+        state.items[index] = {
+            ...state.items[index],
+            ...action.payload
+        }
+    }
+})
+.addCase(updateProduct.rejected, (state,action) => {
+    state.updating = false;
+    state.updateError = action.error.message;
+})
+//Delete Product
+.addCase(deleteProduct.pending, (state) => {
+    state.deleting = true;
+    state.deleteError = null;
+})
+.addCase(deleteProduct.fulfilled, (state,action) => {
+    state.deleting = false;
+    state.items = state.items.filter((product) => product.id !== action.payload);
+})
+.addCase(deleteProduct.rejected, (state,action) => {
+    state.deleting = false;
+    state.deleteError = action.error.message
+})
+
+
 
 }
 
