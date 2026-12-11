@@ -1,0 +1,21 @@
+/* Global styles */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+}
+/* Active Navbar Link */
+.navbar-dark .navbar-nav .nav-link.active {
+  color: #ffc107 !important;
+  font-weight: 600;
+}
+.nav-ac{
+  color: Orange !important;
+  font-family:sans-serif;
+  font-weight:700;
+text-decoration:none;
+}
