@@ -1,43 +1,81 @@
 import { useState } from "react";
-import { useDispatch,useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+
 import { createProduct } from "../features/products/productsSlice";
 
+function ProductCreateDemo() {
+  const dispatch = useDispatch();
 
-function ProductCreateDemo(){
-    const dispatch = useDispatch();
-    const {creating,createError,success} = useSelector((state) => state.products);
-    const [form,setForm] = useState({
-        title:"",
-        price:"",
-        description:"",
-        category:""
-    });
+  const { creating, createError, success } = useSelector(
+    (state) => state.products,
+  );
 
-function handleChange(e){
+  const [form, setForm] = useState({
+    title: "",
+    price: "",
+    description: "",
+    category: "",
+    image: "",
+  });
+
+  function handleChange(e) {
     setForm({
-        ...form,
-        [e.target.name]:[e.target.value],
+      ...form,
+      [e.target.name]: e.target.value,
     });
+  }
 
-}
-function handleSubmit(e){
+  async function handleSubmit(e) {
     e.preventDefault();
-    dispatch(createProduct({
-        ...form,
-        price:Number(form.price)
-    }));
-}
-return(
-<div className="container py-4">
-<h2 className="text-center text-success">Create Product</h2>
-{success && (<div className="alert alert-success">Product Created Successfully</div> ) }
-{createError && (<div className="alert alert-danger">{createError}</div> )}
-<form onSubmit={handleSubmit}>
-    <div className="mb-3">
-        <label htmlFor="title"className="form-label">Title</label>
-        <input type="text"name="title"className="form-control"value={form.title}onChange={handleChange} required />
-    </div>
-     <div className="mb-3">
+
+    try {
+      const result = await dispatch(
+        createProduct({
+          ...form,
+          price: Number(form.price),
+        }),
+      ).unwrap();
+
+      console.log("Created product:", result);
+
+      // Clear form after successful submission
+      setForm({
+        title: "",
+        price: "",
+        description: "",
+        category: "",
+        image: "",
+      });
+    } catch (error) {
+      console.log("Submission failed:", error);
+    }
+  }
+
+  return (
+    <div className="container py-4">
+      <h2>Create Product</h2>
+
+      {success && (
+        <div className="alert alert-success">Product created successfully!</div>
+      )}
+
+      {createError && <div className="alert alert-danger">{createError}</div>}
+
+      <form onSubmit={handleSubmit}>
+        <div className="mb-3">
+          <label className="form-label">Title</label>
+
+          <input
+            type="text"
+            name="title"
+            className="form-control"
+            value={form.title}
+            onChange={handleChange}
+            required
+          />
+        </div>
+
+        <div className="mb-3">
           <label className="form-label">Price</label>
 
           <input
@@ -51,7 +89,8 @@ return(
             required
           />
         </div>
-          <div className="mb-3">
+
+        <div className="mb-3">
           <label className="form-label">Description</label>
 
           <textarea
@@ -62,28 +101,44 @@ return(
             required
           />
         </div>
+
         <div className="mb-3">
           <label className="form-label">Category</label>
 
-          <input
-            type="text"
+          <select
             name="category"
-            className="form-control"
+            className="form-select"
             value={form.category}
+            onChange={handleChange}
+            required
+          >
+            <option value="">Select Category</option>
+            <option value="electronics">Electronics</option>
+            <option value="jewelery">Jewelery</option>
+            <option value="men's clothing">Men's Clothing</option>
+            <option value="women's clothing">Women's Clothing</option>
+          </select>
+        </div>
+
+        <div className="mb-3">
+          <label className="form-label">Image URL</label>
+
+          <input
+            type="url"
+            name="image"
+            className="form-control"
+            value={form.image}
             onChange={handleChange}
             required
           />
         </div>
-        <button
-          type="submit"
-          className="btn btn-primary"
-          disabled={creating}
-        >
+
+        <button type="submit" className="btn btn-primary" disabled={creating}>
           {creating ? "Creating..." : "Create Product"}
         </button>
-</form>
-</div>
-);
-
+      </form>
+    </div>
+  );
 }
+
 export default ProductCreateDemo;

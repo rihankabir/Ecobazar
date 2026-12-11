@@ -50,9 +50,7 @@ function AsyncProducts() {
   async function handleUpdate(e) {
     e.preventDefault();
 
-    const product = items.find(
-      (item) => item.id === editingId
-    );
+    const product = items.find((item) => item.id === editingId);
 
     if (!product) return;
 
@@ -64,7 +62,7 @@ function AsyncProducts() {
           ...form,
           price: Number(form.price),
         },
-      })
+      }),
     );
 
     if (updateProduct.fulfilled.match(result)) {
@@ -103,23 +101,12 @@ function AsyncProducts() {
 
       <p>Total Products: {items.length}</p>
 
-      {updateError && (
-        <div className="alert alert-danger">
-          {updateError}
-        </div>
-      )}
+      {updateError && <div className="alert alert-danger">{updateError}</div>}
 
-      {deleteError && (
-        <div className="alert alert-danger">
-          {deleteError}
-        </div>
-      )}
+      {deleteError && <div className="alert alert-danger">{deleteError}</div>}
 
       {editingId !== null && (
-        <form
-          onSubmit={handleUpdate}
-          className="border rounded p-3 mb-4"
-        >
+        <form onSubmit={handleUpdate} className="border rounded p-3 mb-4">
           <h4>Edit Product</h4>
 
           <div className="mb-3">
@@ -169,23 +156,16 @@ function AsyncProducts() {
         </form>
       )}
 
-      {items.length === 0 && (
-        <p>No products found.</p>
-      )}
+      {items.length === 0 && <p>No products found.</p>}
 
       <div className="row g-4">
         {items.map((product) => (
-          <div
-            className="col-md-4 col-lg-3"
-            key={product.id}
-          >
+          <div className="col-md-4 col-lg-3" key={product.id}>
             <div className="card h-100">
               <div className="card-body">
                 <h6>{product.title}</h6>
 
-                <p className="text-primary">
-                  ${product.price}
-                </p>
+                <p className="text-primary">${product.price}</p>
 
                 <button
                   className="btn btn-warning btn-sm me-2"
@@ -197,11 +177,7 @@ function AsyncProducts() {
 
                 <button
                   className="btn btn-danger btn-sm"
-                  disabled={
-                    deleting ||
-                    updating ||
-                    editingId === product.id
-                  }
+                  disabled={deleting || updating || editingId === product.id}
                   onClick={() => handleDelete(product.id)}
                 >
                   {deleting ? "Deleting..." : "Delete"}
