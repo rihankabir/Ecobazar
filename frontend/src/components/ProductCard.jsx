@@ -1,17 +1,39 @@
-import {Link} from "react-router-dom";
+import { Link } from "react-router-dom";
 
-function ProductCard({product}){
+function ProductCard({ product }) {
+  return (
+    <div className="card h-100 shadow-sm">
+      <img
+        src={product.image}
+        alt={product.title}
+        className="card-img-top p-3"
+        style={{
+          height: "200px",
+          objectFit: "contain",
+        }}
+      />
 
-    return(
-      <div className="card h-100 shadow-sm">
-<div className="card-body d-flex flex-column">
-    <h5 className="card-title">{product.name}</h5>
-    <p className="text-muted">Brand:{product.brand}</p>
-    <h6 className="text-primary">${product.price}</h6>
-    <Link to={`/products/${product.id}`}  className="btn btn-primary mt-auto">View Details</Link>
-</div>
+      <div className="card-body d-flex flex-column">
+        <h6 className="card-title">{product.title}</h6>
+
+        <p className="text-muted">{product.category}</p>
+
+        <h5 className="text-success">${product.price}</h5>
+
+        <p>
+          ⭐ {product.rating?.rate ?? "N/A"} ({product.rating?.count ?? 0}{" "}
+          reviews)
+        </p>
+
+        <Link
+          to={`/products/${product.id}`}
+          className="btn btn-primary mt-auto"
+        >
+          View Details
+        </Link>
       </div>
-            
-    );
+    </div>
+  );
 }
+
 export default ProductCard;
