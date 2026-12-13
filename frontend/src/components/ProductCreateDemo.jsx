@@ -1,22 +1,18 @@
 import { useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useCreateProductMutation } from "../api/productsApi";
 
-import { createProduct } from "../features/products/productsSlice";
+const initialForm = {
+  title: "",
+  price: "",
+  description: "",
+  category: "",
+  image: "",
+};
 
 function ProductCreateDemo() {
-  const dispatch = useDispatch();
-
-  const { creating, createError, success } = useSelector(
-    (state) => state.products,
-  );
-
-  const [form, setForm] = useState({
-    title: "",
-    price: "",
-    description: "",
-    category: "",
-    image: "",
-  });
+  const [form, setForm] = useState(initialForm);
+  const [createProduct, { isLoading, isSuccess, isError, error, data }] =
+    useCreateProductMutation();
 
   function handleChange(e) {
     setForm({
@@ -24,47 +20,37 @@ function ProductCreateDemo() {
       [e.target.name]: e.target.value,
     });
   }
-
   async function handleSubmit(e) {
     e.preventDefault();
-
     try {
-      const result = await dispatch(
-        createProduct({
-          ...form,
-          price: Number(form.price),
-        }),
-      ).unwrap();
-
-      console.log("Created product:", result);
-
-      // Clear form after successful submission
-      setForm({
-        title: "",
-        price: "",
-        description: "",
-        category: "",
-        image: "",
-      });
+      const response = await createProduct({
+        ...form,
+        price: Number(form.price),
+      }).unwrap();
+      console.log("created product:", response);
+      setForm(initialForm);
     } catch (error) {
-      console.log("Submission failed:", error);
+      console.error("Creation failed:", error);
     }
   }
-
   return (
     <div className="container py-4">
-      <h2>Create Product</h2>
-
-      {success && (
-        <div className="alert alert-success">Product created successfully!</div>
+      <h2 className="mb-4">Create Product</h2>
+      {isSuccess && (
+        <div className="alert alert-success">
+          Product Created Successfully(demo); Product Id:{data?.id}
+        </div>
       )}
-
-      {createError && <div className="alert alert-danger">{createError}</div>}
-
+      {isError && (
+        <div className="alert alert-danger">
+          {error?.data?.message || error?.error || "Failed to create product"}
+        </div>
+      )}
       <form onSubmit={handleSubmit}>
         <div className="mb-3">
-          <label className="form-label">Title</label>
-
+          <label htmlFor="title" className="form-label">
+            Product Title
+          </label>
           <input
             type="text"
             name="title"
@@ -74,39 +60,41 @@ function ProductCreateDemo() {
             required
           />
         </div>
-
         <div className="mb-3">
-          <label className="form-label">Price</label>
-
+          <label htmlFor="price" className="form-label">
+            Price
+          </label>
           <input
             type="number"
             name="price"
             className="form-control"
-            value={form.price}
             onChange={handleChange}
+            value={form.price}
             min="0.01"
             step="0.01"
             required
           />
         </div>
-
         <div className="mb-3">
-          <label className="form-label">Description</label>
-
+          <label htmlFor="description" className="form-label">
+            Description
+          </label>
           <textarea
             name="description"
             className="form-control"
             value={form.description}
             onChange={handleChange}
+            rows="3"
             required
           />
         </div>
-
         <div className="mb-3">
-          <label className="form-label">Category</label>
-
+          <label htmlFor="category" className="form-label">
+            Category
+          </label>
           <select
             name="category"
+            id=""
             className="form-select"
             value={form.category}
             onChange={handleChange}
@@ -114,12 +102,14 @@ function ProductCreateDemo() {
           >
             <option value="">Select Category</option>
             <option value="electronics">Electronics</option>
-            <option value="jewelery">Jewelery</option>
+
+            <option value="jewelery">Jewelry</option>
+
             <option value="men's clothing">Men's Clothing</option>
+
             <option value="women's clothing">Women's Clothing</option>
           </select>
         </div>
-
         <div className="mb-3">
           <label className="form-label">Image URL</label>
 
@@ -132,9 +122,8 @@ function ProductCreateDemo() {
             required
           />
         </div>
-
-        <button type="submit" className="btn btn-primary" disabled={creating}>
-          {creating ? "Creating..." : "Create Product"}
+        <button type="submit" className="btn btn-primary" disabled={isLoading}>
+          {isLoading ? "Creating..." : "Create Product"}
         </button>
       </form>
     </div>

@@ -1,24 +1,29 @@
-import { useEffect, useState } from "react";
-import { useSelector, useDispatch } from "react-redux";
+import { useState } from "react";
+import ProductCard from "./ProductCard";
 
 import {
-  fetchProducts,
-  updateProduct,
-  deleteProduct,
-} from "../features/products/productsSlice";
+  useGetProductsQuery,
+  useUpdateProductMutation,
+  useDeleteProductMutation,
+} from "../api/productsApi";
 
 function AsyncProducts() {
-  const dispatch = useDispatch();
-
   const {
-    items,
-    loading,
-    error,
-    updating,
-    updateError,
-    deleting,
-    deleteError,
-  } = useSelector((state) => state.products);
+    data: products = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useGetProductsQuery();
+
+  const [
+    updateProduct,
+    { isLoading: isUpdating, isError: isUpdateError, error: updateError },
+  ] = useUpdateProductMutation();
+
+  const [
+    deleteProduct,
+    { isLoading: isDeleting, isError: isDeleteError, error: deleteError },
+  ] = useDeleteProductMutation();
 
   const [editingId, setEditingId] = useState(null);
 
@@ -27,11 +32,11 @@ function AsyncProducts() {
     price: "",
   });
 
-  useEffect(() => {
-    dispatch(fetchProducts());
-  }, [dispatch]);
+  const [message, setMessage] = useState("");
 
   function handleEdit(product) {
+    setMessage("");
+
     setEditingId(product.id);
 
     setForm({
@@ -50,45 +55,68 @@ function AsyncProducts() {
   async function handleUpdate(e) {
     e.preventDefault();
 
-    const product = items.find((item) => item.id === editingId);
+    setMessage("");
 
-    if (!product) return;
+    const existingProduct = products.find(
+      (product) => product.id === editingId,
+    );
 
-    const result = await dispatch(
-      updateProduct({
+    if (!existingProduct) return;
+
+    try {
+      const response = await updateProduct({
         id: editingId,
+
         productData: {
-          ...product,
+          ...existingProduct,
           ...form,
           price: Number(form.price),
         },
-      }),
-    );
+      }).unwrap();
 
-    if (updateProduct.fulfilled.match(result)) {
+      console.log("Updated product:", response);
+
+      setMessage("Update request successful (demo).");
+
       setEditingId(null);
+    } catch (error) {
+      console.error("Update failed:", error);
     }
   }
 
-  function handleDelete(id) {
-    if (window.confirm("Are you sure?")) {
-      dispatch(deleteProduct(id));
+  async function handleDelete(id) {
+    if (!window.confirm("Delete this product?")) {
+      return;
+    }
+
+    setMessage("");
+
+    try {
+      const response = await deleteProduct(id).unwrap();
+
+      console.log("Deleted product:", response);
+
+      setMessage("Delete request successful (demo).");
+    } catch (error) {
+      console.error("Delete failed:", error);
     }
   }
 
-  if (loading) {
-    return <h4>Loading products...</h4>;
+  if (isLoading) {
+    return (
+      <div className="container py-4 text-center">
+        <div className="spinner-border text-primary" />
+        <p>Loading products...</p>
+      </div>
+    );
   }
 
-  if (error) {
+  if (isError) {
     return (
       <div className="container py-4">
-        <p className="text-danger">{error}</p>
+        <div className="alert alert-danger">Failed to load products.</div>
 
-        <button
-          className="btn btn-primary"
-          onClick={() => dispatch(fetchProducts())}
-        >
+        <button className="btn btn-primary" onClick={refetch}>
           Retry
         </button>
       </div>
@@ -97,20 +125,32 @@ function AsyncProducts() {
 
   return (
     <div className="container py-4">
-      <h2>Manage API Products</h2>
+      <h2 className="mb-4">Manage Products</h2>
 
-      <p>Total Products: {items.length}</p>
+      {message && <div className="alert alert-success">{message}</div>}
 
-      {updateError && <div className="alert alert-danger">{updateError}</div>}
+      {isUpdateError && (
+        <div className="alert alert-danger">
+          {updateError?.data?.message ||
+            updateError?.error ||
+            "Failed to update product"}
+        </div>
+      )}
 
-      {deleteError && <div className="alert alert-danger">{deleteError}</div>}
+      {isDeleteError && (
+        <div className="alert alert-danger">
+          {deleteError?.data?.message ||
+            deleteError?.error ||
+            "Failed to delete product"}
+        </div>
+      )}
 
       {editingId !== null && (
-        <form onSubmit={handleUpdate} className="border rounded p-3 mb-4">
+        <form onSubmit={handleUpdate} className="border rounded p-4 mb-4">
           <h4>Edit Product</h4>
 
           <div className="mb-3">
-            <label className="form-label">Title</label>
+            <label className="form-label">Product Title</label>
 
             <input
               type="text"
@@ -140,15 +180,15 @@ function AsyncProducts() {
           <button
             type="submit"
             className="btn btn-success me-2"
-            disabled={updating || deleting}
+            disabled={isUpdating || isDeleting}
           >
-            {updating ? "Updating..." : "Update"}
+            {isUpdating ? "Updating..." : "Update"}
           </button>
 
           <button
             type="button"
             className="btn btn-secondary"
-            disabled={updating}
+            disabled={isUpdating}
             onClick={() => setEditingId(null)}
           >
             Cancel
@@ -156,31 +196,31 @@ function AsyncProducts() {
         </form>
       )}
 
-      {items.length === 0 && <p>No products found.</p>}
-
       <div className="row g-4">
-        {items.map((product) => (
-          <div className="col-md-4 col-lg-3" key={product.id}>
-            <div className="card h-100">
-              <div className="card-body">
-                <h6>{product.title}</h6>
+        {products.map((product) => (
+          <div className="col-sm-6 col-md-4 col-lg-3" key={product.id}>
+            <div className="d-flex flex-column h-100">
+              <div className="flex-grow-1">
+                <ProductCard product={product} />
+              </div>
 
-                <p className="text-primary">${product.price}</p>
-
+              <div className="d-flex gap-2 mt-2">
                 <button
-                  className="btn btn-warning btn-sm me-2"
-                  disabled={updating || deleting}
+                  className="btn btn-warning flex-fill"
                   onClick={() => handleEdit(product)}
+                  disabled={isUpdating || isDeleting}
                 >
                   Edit
                 </button>
 
                 <button
-                  className="btn btn-danger btn-sm"
-                  disabled={deleting || updating || editingId === product.id}
+                  className="btn btn-danger flex-fill"
                   onClick={() => handleDelete(product.id)}
+                  disabled={
+                    isDeleting || isUpdating || editingId === product.id
+                  }
                 >
-                  {deleting ? "Deleting..." : "Delete"}
+                  Delete
                 </button>
               </div>
             </div>
