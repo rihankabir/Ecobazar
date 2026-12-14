@@ -5,30 +5,68 @@ export const productsApi = createApi({
   baseQuery: fetchBaseQuery({
     baseUrl: import.meta.env.VITE_API_URL,
   }),
-  //get all products
+  tagTypes: ["Products", "Categories"],
+
   endpoints: (builder) => ({
+    // GET all products or products by category
     getProducts: builder.query({
-      query: () => "/products",
+      query: (category) =>
+        category && category !== "all"
+          ? `/products/category/${encodeURIComponent(category)}`
+          : "/products",
+      providesTags: (result) =>
+        result
+          ? [
+              ...result.map(({ id }) => ({
+                type: "Products",
+                id,
+              })),
+              { type: "Products", id: "LIST" },
+            ]
+          : [{ type: "Products", id: "LIST" }],
     }),
-    //get single product
+    //Get Categories
+    getCategories: builder.query({
+      query: () => "/products/categories",
+      providesTags: ["Categories"],
+    }),
+    //Get Single Product
     getProduct: builder.query({
       query: (id) => `/products/${id}`,
+      providesTags: (result, error, id) => [
+        {
+          type: "Products",
+          id,
+        },
+      ],
     }),
-    //post product
+    //POST PRODUCT
     createProduct: builder.mutation({
       query: (productData) => ({
         url: "/products",
         method: "POST",
         body: productData,
       }),
+      invalidatesTags: (result, error) =>
+        error ? [] : [{ type: "Products", id: "LIST" }],
     }),
-    //put product
+    //PUT PRODUCT
     updateProduct: builder.mutation({
       query: ({ id, productData }) => ({
         url: `/products/${id}`,
         method: "PUT",
         body: productData,
       }),
+      invalidatesTags: (result, error, { id }) =>
+        error
+          ? []
+          : [
+              { type: "Products", id },
+              {
+                type: "Products",
+                id: "LIST",
+              },
+            ],
     }),
     //DELETE PRODUCT
     deleteProduct: builder.mutation({
@@ -36,12 +74,23 @@ export const productsApi = createApi({
         url: `/products/${id}`,
         method: "DELETE",
       }),
+      invalidatesTags: (result, error, id) =>
+        error
+          ? []
+          : [
+              { type: "Products", id },
+              {
+                type: "Products",
+                id: "LIST",
+              },
+            ],
     }),
   }),
 });
 
 export const {
   useGetProductsQuery,
+  useGetCategoriesQuery,
   useGetProductQuery,
   useCreateProductMutation,
   useUpdateProductMutation,
