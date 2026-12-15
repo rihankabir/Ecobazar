@@ -1,19 +1,30 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { createApi } from "@reduxjs/toolkit/query/react";
+
+import { baseQuery } from "./baseQuery";
 
 export const productsApi = createApi({
   reducerPath: "productsApi",
-  baseQuery: fetchBaseQuery({
-    baseUrl: import.meta.env.VITE_API_URL,
-  }),
+
+  baseQuery,
+
   tagTypes: ["Products", "Categories"],
 
+  keepUnusedDataFor: 60,
+
+  refetchOnMountOrArgChange: 60,
+
+  refetchOnFocus: true,
+
+  refetchOnReconnect: true,
+
   endpoints: (builder) => ({
-    // GET all products or products by category
+    // GET products
     getProducts: builder.query({
       query: (category) =>
         category && category !== "all"
           ? `/products/category/${encodeURIComponent(category)}`
           : "/products",
+
       providesTags: (result) =>
         result
           ? [
@@ -21,18 +32,32 @@ export const productsApi = createApi({
                 type: "Products",
                 id,
               })),
-              { type: "Products", id: "LIST" },
+              {
+                type: "Products",
+                id: "LIST",
+              },
             ]
-          : [{ type: "Products", id: "LIST" }],
+          : [
+              {
+                type: "Products",
+                id: "LIST",
+              },
+            ],
     }),
-    //Get Categories
+
+    // GET categories
     getCategories: builder.query({
       query: () => "/products/categories",
+
       providesTags: ["Categories"],
+
+      keepUnusedDataFor: 300,
     }),
-    //Get Single Product
+
+    // GET single product
     getProduct: builder.query({
       query: (id) => `/products/${id}`,
+
       providesTags: (result, error, id) => [
         {
           type: "Products",
@@ -40,45 +65,64 @@ export const productsApi = createApi({
         },
       ],
     }),
-    //POST PRODUCT
+
+    // POST product
     createProduct: builder.mutation({
       query: (productData) => ({
         url: "/products",
         method: "POST",
         body: productData,
       }),
+
       invalidatesTags: (result, error) =>
-        error ? [] : [{ type: "Products", id: "LIST" }],
-    }),
-    //PUT PRODUCT
-    updateProduct: builder.mutation({
-      query: ({ id, productData }) => ({
-        url: `/products/${id}`,
-        method: "PUT",
-        body: productData,
-      }),
-      invalidatesTags: (result, error, { id }) =>
         error
           ? []
           : [
-              { type: "Products", id },
               {
                 type: "Products",
                 id: "LIST",
               },
             ],
     }),
-    //DELETE PRODUCT
+
+    // PUT product
+    updateProduct: builder.mutation({
+      query: ({ id, productData }) => ({
+        url: `/products/${id}`,
+        method: "PUT",
+        body: productData,
+      }),
+
+      invalidatesTags: (result, error, { id }) =>
+        error
+          ? []
+          : [
+              {
+                type: "Products",
+                id,
+              },
+              {
+                type: "Products",
+                id: "LIST",
+              },
+            ],
+    }),
+
+    // DELETE product
     deleteProduct: builder.mutation({
       query: (id) => ({
         url: `/products/${id}`,
         method: "DELETE",
       }),
+
       invalidatesTags: (result, error, id) =>
         error
           ? []
           : [
-              { type: "Products", id },
+              {
+                type: "Products",
+                id,
+              },
               {
                 type: "Products",
                 id: "LIST",
@@ -90,9 +134,18 @@ export const productsApi = createApi({
 
 export const {
   useGetProductsQuery,
+
   useGetCategoriesQuery,
+
   useGetProductQuery,
+
   useCreateProductMutation,
+
   useUpdateProductMutation,
+
   useDeleteProductMutation,
+
+  useLazyGetProductQuery,
 } = productsApi;
+
+export default productsApi;
