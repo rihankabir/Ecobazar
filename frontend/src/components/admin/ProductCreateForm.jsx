@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useCreateProductMutation } from "../api/productsApi";
+import { useCreateProductMutation } from "../../api/productsApi";
 
 const initialForm = {
   title: "",
@@ -9,7 +9,7 @@ const initialForm = {
   image: "",
 };
 
-function ProductCreateDemo() {
+function ProductCreateForm() {
   const [form, setForm] = useState(initialForm);
   const [createProduct, { isLoading, isSuccess, isError, error, data }] =
     useCreateProductMutation();
@@ -130,4 +130,4 @@ function ProductCreateDemo() {
   );
 }
 
-export default ProductCreateDemo;
+export default ProductCreateForm;

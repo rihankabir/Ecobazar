@@ -1,13 +1,14 @@
 import { useState } from "react";
-import ProductCard from "./ProductCard";
+
+import ProductCard from "../ProductCard";
 
 import {
   useGetProductsQuery,
   useUpdateProductMutation,
   useDeleteProductMutation,
-} from "../api/productsApi";
+} from "../../api/productsApi";
 
-function AsyncProducts() {
+function ProductManager() {
   const {
     data: products = [],
     isLoading,
@@ -231,4 +232,4 @@ function AsyncProducts() {
   );
 }
 
-export default AsyncProducts;
+export default ProductManager;
