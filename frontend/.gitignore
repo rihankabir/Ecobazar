@@ -37,3 +37,34 @@ database/*.sqlite-*
 
 # Windows
 Thumbs.db
+# Environment files
+.env
+.env.*
+!.env.example
+
+# React dependencies and build
+node_modules/
+dist/
+dist-ssr/
+
+# Laravel dependencies
+/backend/vendor/
+
+# Laravel generated files
+/backend/public/storage
+/backend/storage/*.key
+/backend/storage/logs/*.log
+/backend/bootstrap/cache/*.php
+
+# Local databases
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+
+# Editor and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

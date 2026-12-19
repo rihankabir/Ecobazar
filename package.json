@@ -1,6 +1,0 @@
-{
-  "dependencies": {
-    "@reduxjs/toolkit": "^2.16.0",
-    "react-redux": "^9.3.1"
-  }
-}
